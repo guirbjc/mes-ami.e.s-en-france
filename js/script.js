@@ -90,23 +90,24 @@ function draft(z,ll){if(!regionOf(z,ll))return;if(cur&&!cur.id){cur.z=z;cur.ll=l
 function openForm(p,edit){
   $("f").classList.remove("hide");$("hint").classList.add("hide");
   $("ftitle").textContent=edit?"Modifier":"Nouvel.le ami.e";$("del").classList.toggle("hide",!edit);
-  $("nom").value=p.nom;$("ville").value=p.ville;$("note").value=p.note;$("color").value=okC(p.color);$("nom").focus();
+  $("nom").value=p.nom;$("ville").value=p.ville;$("note").value=p.note;$("color").value=okC(p.color);setTag(p.tag||null);$("nom").focus();
 }
 function closeForm(){cur=null;$("f").classList.add("hide");$("hint").classList.remove("hide");render()}
 $("cancel").onclick=closeForm;
 $("del").onclick=()=>{people=people.filter(p=>p.id!==cur.id);save();closeForm()};
 $("f").onsubmit=e=>{
   e.preventDefault();
-  const v={nom:$("nom").value.trim(),ville:$("ville").value.trim(),note:$("note").value.trim(),color:$("color").value};
+  const tg=LABELS.find(l=>l.id===curTag);
+  const v={nom:$("nom").value.trim(),ville:$("ville").value.trim(),note:$("note").value.trim(),color:tg?tg.color:$("color").value,tag:tg?tg.id:undefined};
   if(cur.id)Object.assign(people.find(p=>p.id===cur.id),v);
   else people.push({id:Date.now()+Math.random(),z:cur.z,ll:cur.ll,...v});
   save();closeForm();
 };
 function edit(d){cur={id:d.id,z:d.z,ll:d.ll};tip.style.opacity=0;openForm(d,true);render()}
 function showTip(e,p){
-  const c=okC(p.color);
+  const c=colorOf(p),t=tagOf(p);
   tip.style.borderColor=c;tip.style.background=`color-mix(in srgb, ${c} 16%, var(--panel))`;
-  tip.innerHTML=`<b style="color:${c}">${esc(p.ville)}</b><span style="color:var(--tip-text)">${esc(p.note)||"Pas de note"}</span>`;
+  tip.innerHTML=`<b style="color:${c}">${esc(p.ville)}</b>${t?`<div class="tagrow"><i class="tag" style="--c:${t.color}">${esc(t.nom)}</i></div>`:""}${p.note?`<span style="color:var(--tip-text)">${esc(p.note)}</span>`:""}`;
   const r=e.currentTarget.getBoundingClientRect();
   tip.style.left=(r.left+r.width/2)+"px";tip.style.top=(r.top-8)+"px";tip.style.opacity=1;
 }
@@ -121,7 +122,7 @@ function pts(layer,data,s){
   layer.selectAll("g.pt").data(data,d=>d.id).join("g")
     .attr("class",d=>"pt"+(d.draft?" draft":"")+(cur&&cur.id===d.id?" on":""))
     .attr("transform",d=>`translate(${d.pos})`)
-    .html(d=>`<g class="cs" transform="scale(${s})"><circle r="7"></circle><text y="-13" style="fill:${okC(d.color)}">${esc(d.nom)}</text></g>`)
+    .html(d=>`<g class="cs" transform="scale(${s})"><circle r="7"></circle><text y="-13" style="fill:${colorOf(d)}">${esc(d.nom)}</text></g>`)
     .on("mouseenter",(e,d)=>{if(!d.draft)showTip(e,d)})
     .on("mouseleave",()=>tip.style.opacity=0)
     .on("click",(e,d)=>{e.stopPropagation();if(!d.draft)return edit(d);
@@ -129,6 +130,17 @@ function pts(layer,data,s){
     .call(dragD)
     .filter(d=>d.draft||(cur&&cur.id===d.id)).raise();
 }
+const LABELS=[["famille","Famille"],["amis","Amis"],["collegues","Collègues"],["etudes","Études"],["voisins","Voisins"],["loisirs","Loisirs"]].map(([id,nom])=>({id,nom,color:V("--tag-"+id)}));
+const tagOf=p=>LABELS.find(l=>l.id===p.tag);
+const colorOf=p=>{const t=tagOf(p);return t?t.color:okC(p.color)};
+let curTag=null;
+function setTag(id){
+  curTag=id;
+  document.querySelectorAll("#tags .tag").forEach(b=>b.classList.toggle("on",b.dataset.id===id));
+  document.querySelector(".crow").classList.toggle("hide",!!id);
+}
+$("tags").innerHTML=LABELS.map(l=>`<button type="button" class="tag" data-id="${l.id}" style="--c:${l.color}">${l.nom}</button>`).join("");
+$("tags").onclick=e=>{const b=e.target.closest(".tag");if(b)setTag(curTag===b.dataset.id?null:b.dataset.id)};
 const okC=c=>/^#[0-9a-f]{6}$/i.test(c)?c:V("--ink");
 const firstName=p=>p.nom.trim().split(/\s+/)[0];
 function render(){
@@ -142,7 +154,7 @@ function render(){
   const max=rows.length?rows[0][1]:1;
   $("regs").innerHTML=rows.length?rows.map(([r,n])=>`<div class="row"><span class="n">${esc(r)}</span><span class="bar"><i style="width:${n/max*100}%"></i></span><b>${n}</b></div>`).join(""):'<p class="sub">Aucun ami pour l’instant.</p>';
   const sorted=[...people].sort((a,b)=>firstName(a).localeCompare(firstName(b),"fr",{sensitivity:"base"})||a.nom.localeCompare(b.nom,"fr"));
-  $("list").innerHTML=sorted.length?sorted.map(p=>`<button class="fr" data-id="${p.id}">${esc(p.nom)}<span>${esc(p.ville)}</span></button>`).join(""):'<p class="sub">La liste est vide.</p>';
+  $("list").innerHTML=sorted.length?sorted.map(p=>`<button class="fr" data-id="${p.id}"><span class="nm">${esc(p.nom)}</span><span class="rt"><span class="vl">${esc(p.ville)}</span>${tagOf(p)?`<i class="tag" style="--c:${tagOf(p).color}">${esc(tagOf(p).nom)}</i>`:""}</span></button>`).join(""):'<p class="sub">La liste est vide.</p>';
 }
 $("list").onclick=e=>{const b=e.target.closest(".fr");if(!b)return;const p=people.find(p=>String(p.id)===b.dataset.id);if(p)edit(p)};
 
@@ -163,7 +175,7 @@ async function saveFile(name,data){
     a.href=u;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),3000);
   }catch(e){toast("Export impossible.")}
 }
-const serialize=()=>JSON.stringify(people.map(({nom,ville,note,ll,z,color})=>({nom,ville,note,ll,z,color})),null,2);
+const serialize=()=>JSON.stringify(people.map(({nom,ville,note,ll,z,color,tag})=>({nom,ville,note,ll,z,color,tag})),null,2);
 function addPeople(a){
   if(a&&a.people)a=a.people;
   if(!Array.isArray(a))throw new Error("format");
@@ -173,7 +185,7 @@ function addPeople(a){
     let ll=Array.isArray(x.ll)&&x.ll.length===2&&x.ll.every(Number.isFinite)?x.ll:null,z=zones[x.z]?x.z:"m";
     if(!ll){const c=CITIES.find(c=>c[0].toLowerCase()===String(x.ville||"").toLowerCase());if(c){ll=[c[1],c[2]];z=c[4]||"m"}}
     if(!ll||!x.nom)return;
-    const p={id:Date.now()+Math.random(),z,ll,nom:String(x.nom),ville:String(x.ville||""),note:String(x.note||""),color:okC(x.color)};
+    const p={id:Date.now()+Math.random(),z,ll,nom:String(x.nom),ville:String(x.ville||""),note:String(x.note||""),color:okC(x.color),tag:LABELS.some(l=>l.id===x.tag)?x.tag:undefined};
     if(seen.has(key(p)))return;seen.add(key(p));people.push(p);n++;
   });
   return n;
