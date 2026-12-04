@@ -107,7 +107,7 @@ function edit(d){cur={id:d.id,z:d.z,ll:d.ll};tip.style.opacity=0;openForm(d,true
 function showTip(e,p){
   const c=colorOf(p),t=tagOf(p);
   tip.style.borderColor=c;tip.style.background=`color-mix(in srgb, ${c} 16%, var(--panel))`;
-  tip.innerHTML=`<b style="color:${c}">${esc(p.ville)}</b>${t?`<div class="tagrow"><i class="tag" style="--c:${t.color}">${esc(t.nom)}</i></div>`:""}${p.note?`<span style="color:var(--tip-text)">${esc(p.note)}</span>`:""}`;
+  tip.innerHTML=`<b style="color:${c}">${esc(p.nom)}</b><div>${esc(p.ville)}</div>${t?`<div class="tagrow"><i class="tag" style="--c:${t.color}">${esc(t.nom)}</i></div>`:""}${p.note?`<span style="color:var(--tip-text)">${esc(p.note)}</span>`:""}`;
   const r=e.currentTarget.getBoundingClientRect();
   tip.style.left=(r.left+r.width/2)+"px";tip.style.top=(r.top-8)+"px";tip.style.opacity=1;
 }
