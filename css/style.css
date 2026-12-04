@@ -34,7 +34,7 @@ aside{background:transparent;border:1px solid var(--line-soft);border-radius:22p
 .head{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;position:relative}
 h1{font-size:17px;font-weight:600;margin:0 0 4px}
 p.sub{margin:0;color:var(--dim);font-size:12.5px}
-.menu{position:absolute;top:46px;right:0;background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:6px;display:flex;flex-direction:column;min-width:210px;z-index:6;box-shadow:0 10px 24px var(--shadow)}
+.menu{position:absolute;top:60px;right:0;background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:6px;display:flex;flex-direction:column;min-width:210px;z-index:6;box-shadow:0 10px 24px var(--shadow)}
 .menu button{background:none;border:0;color:var(--ink);text-align:left;font-weight:400;padding:9px 12px;border-radius:8px}
 .menu button:hover{background:var(--hover)}
 .big{font-size:44px;font-weight:300;line-height:1}
