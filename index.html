@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="stylesheet" href="./css/style.css">
+<title>Mes amis en France</title>
+</head>
+<body>
+<div class="app">
+  <div class="map"><svg id="svg"></svg>
+    <div class="search"><input id="q" type="text" placeholder="Rechercher une ville ou un village" autocomplete="off" aria-label="Rechercher"><div id="res" class="sl hide"></div></div>
+    <div class="zoom"><button id="zin" title="Zoom avant">+</button><button id="zout" title="Zoom arrière">−</button><button id="zreset" title="Calibrage par défaut">⤢</button></div>
+    <div class="tools"><label class="pill chk"><input type="checkbox" id="rgtog" checked>Régions</label><label class="pill chk"><input type="checkbox" id="dptog" checked>Départements</label><label class="pill chk"><input type="checkbox" id="rvtog" checked>Fleuves</label><button class="pill" id="domtog">Voir DROM-COM</button></div>
+  </div>
+  <aside>
+    <div class="head">
+      <div><h1>Mes amis en France</h1><p class="sub">Cliquez sur la carte pour placer un.e ami.e.</p></div>
+      <button class="gear" id="gear" title="Réglages" aria-label="Réglages">⚙</button>
+      <div class="menu hide" id="menu">
+        <button id="imp">Importer des données (JSON)</button>
+        <button id="expd">Exporter les données (JSON)</button>
+        <button id="lnk">Lier un fichier de sauvegarde…</button>
+        <button id="unl" class="hide">Dissocier le fichier lié</button>
+        <button id="expp">Exporter la carte en PNG</button>
+        <button id="exps">Exporter la carte en SVG</button>
+      </div>
+      <input type="file" id="file" accept=".json,application/json" class="hide">
+    </div>
+    <div id="edit">
+      <div class="hint" id="hint">Cliquez sur la carte pour ajouter une personne, ou sur un cercle pour la modifier.</div>
+      <form id="f" class="hide" autocomplete="off">
+        <div class="lbl" id="ftitle">Nouvel.le ami.e</div>
+        <input id="nom" placeholder="Prénom Nom" required>
+        <div class="ac"><input id="ville" placeholder="Ville" required><div id="vres" class="sl hide"></div></div>
+        <textarea id="note" placeholder="Note"></textarea>
+        <label class="crow">Couleur du nom <input type="color" id="color" value="#FCFCFC"></label>
+        <div class="btns"><button type="submit">Enregistrer</button><button type="button" class="ghost" id="cancel">Annuler</button></div>
+        <button type="button" class="ghost hide" id="del">Supprimer</button>
+      </form>
+    </div>
+    <div><div class="lbl">Total de personnes</div><div class="big" id="total">0</div></div>
+    <div><div class="lbl">Par région</div><div id="regs"></div></div>
+    <div><div class="lbl">Amis (A–Z)</div><div id="list"></div></div>
+  </aside>
+</div>
+<div id="tip"></div>
+<script src="https://cdn.jsdelivr.net/npm/d3@7.9.0/dist/d3.min.js"></script>
+<script src="./js/data.js"></script>
+<script src="./js/script.js"></script>
+</body>
+</html>
